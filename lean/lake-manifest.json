@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "tier3_periodic_lifts",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

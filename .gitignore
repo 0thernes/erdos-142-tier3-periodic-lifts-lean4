@@ -1,0 +1,9 @@
+lean/.lake/build/
+lean/.lake/packages/
+lean/.lake/config/
+paper/build/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db

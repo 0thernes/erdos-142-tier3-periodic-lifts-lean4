@@ -1,0 +1,30 @@
+VERIFICATION RECEIPT — erdos-142-tier3-periodic-lifts-lean4
+Date (UTC): 2026-12-16
+Author: Alexander Stephen Donahue (ORCID: 0009-0006-8168-9648)
+Toolchain: leanprover/lean4:v4.35.0 (zero Mathlib, zero Classical.choice)
+
+1. PRIMARY ZERO-FLOAT VERIFIER (verify.py --controls):
+   - Result: PASS (0.01s)
+   - SEVEN Stage-1: 626 polygons (510 nonaffine), 4240 exact vertex checks
+   - Verified bounds: C_5 = C_6 < 5.017961, C_7 < 3.8889861, C_8 < 3.2872548
+   - Structural barriers: r_{6,4}(H)=1, 2D area conservation 1/16, 2A_3+1=9>8
+   - Adversarial negative controls: 6/6 REJECTED
+
+2. INDEPENDENT BLIND ZERO-FLOAT VERIFIER (verify_independent.py --controls):
+   - Result: PASS (0.868s)
+   - Verified 9,616 vertices across 626 SEVEN polygons + Prop 10 + Logs
+   - Adversarial negative controls: 6/6 REJECTED
+
+3. SIX-KERNEL LEAN 4.35.0 AUDIT (lean/run_multi_kernel_audit.py on PalomarSolution):
+   - [1/6] lean (lake build):       PASS (3.56s)
+   - [1b]  VerifyAxioms (0 Choice): PASS (1.21s), strictly [propext, Quot.sound]
+   - [2/6] leanchecker --fresh:     PASS (58.43s)
+   - [3/6] leanchecker-paranoid:    PASS (77.76s)
+   - [export] leanexport:           OK (6,917,906 bytes, 1.38s)
+   - [4/6] con-leche:               PASS (6.19s)
+   - [5/6] con-ron:                 PASS (3.38s)
+   - [6/6] nanoda_bin (0 Choice):   PASS (17.28s, 1,956 declarations, 0 errors)
+   - [tamper] sorry rejected:       PASS (rc=1, 0.75s)
+
+4. PAPER COMPILATION (Tectonic):
+   - Source: paper/main.tex -> paper/build/main.pdf (326.4 KiB, 5 pages, 0 warnings)

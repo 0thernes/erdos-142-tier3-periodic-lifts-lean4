@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "Machine-Checked Tier-3 Periodic-Lift Certificates and Structural Barriers for r_5..r_8 (Erdos Problem #142)"
+message: "If you use this Lean 4 formalization, verification scripts, or structural barrier theorems, please cite this work."
+type: software
+authors:
+  - family-names: Donahue
+    given-names: Alexander Stephen
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    email: "0_0@0thernes.art"
+repository-code: "https://github.com/0thernes/erdos-142-tier3-periodic-lifts-lean4"
+url: "https://0thernes.art"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-16"
+keywords:
+  - erdos-142
+  - arithmetic-progressions
+  - behrend-constructions
+  - periodic-lifts
+  - lean4
+  - formal-verification

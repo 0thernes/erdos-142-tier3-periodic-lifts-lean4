@@ -1,0 +1,40 @@
+name: Verify Tier-3 Periodic Lifts
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Primary & Independent Zero-Float Verifiers (+ Controls)
+        run: |
+          python -I -B verify.py --controls
+          python -I -B verify_independent.py --controls
+
+      - name: Install elan & Lean 4.35.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Lean 4.35.0 Suite, Check Axioms & Anti-Cheat Scan
+        working-directory: lean
+        run: |
+          lake build
+          lake env leanchecker --fresh PalomarSolution
+          OUT=$(lake env lean VerifyAxioms.lean)
+          echo "$OUT"
+          if echo "$OUT" | grep -qE "Classical\.choice|sorryAx|Lean\.ofReduceBool"; then
+            echo "ERROR: Forbidden axiom detected!"
+            exit 1
+          fi
+          ! grep -rnE "sorry|admit|native_decide|decide \+native" *.lean Tier3Periodic/*.lean

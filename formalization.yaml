@@ -1,0 +1,27 @@
+schema_version: "1.2.0"
+id: erdos-142-tier3-periodic-lifts-lean4
+title: "Tier-3 Periodic-Lift Certificates & Structural Barriers (k = 5..8)"
+author:
+  name: "Alexander Stephen Donahue"
+  orcid: "0009-0006-8168-9648"
+problem: "Erdos Problem #142 (Tier-3 lower bounds C_5..C_8)"
+toolchain: "leanprover/lean4:v4.35.0"
+mathlib: false
+allowed_axioms:
+  - propext
+  - Quot.sound
+targets:
+  - PalomarSolution
+  - Solution
+  - VerifyAxioms
+  - NonVacuity
+  - AdversarialTests
+verified_bounds:
+  C5: "< 5.017961"
+  C6: "< 5.017961"
+  C7: "< 3.8889861"
+  C8: "< 3.2872548"
+verification_scripts:
+  - verify.py
+  - verify_independent.py
+  - lean/run_multi_kernel_audit.py

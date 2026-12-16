@@ -1,0 +1,16 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "theorem_names": [
+    "Tier3Periodic.Palomar.target_k5_k6_distance_weight_and_period2",
+    "Tier3Periodic.Palomar.target_k7_all_626_polygons_and_quad_cert",
+    "Tier3Periodic.Palomar.target_k7_curvature_and_third_diff_exclusion",
+    "Tier3Periodic.Palomar.target_k8_period2_and_quartic_prop10",
+    "Tier3Periodic.Palomar.target_structural_barriers_exact",
+    "Tier3Periodic.Palomar.target_tier3_log_cert_C5_to_C8"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound"
+  ]
+}

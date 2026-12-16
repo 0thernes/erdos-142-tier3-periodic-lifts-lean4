@@ -1,0 +1,33 @@
+module
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright (c) 2026 Alexander Stephen Donahue
+
+public import Solution
+public import PalomarSolution
+public import NonVacuity
+public import AdversarialTests
+
+#print axioms Solution.t1_k5_k6_distance_weight_and_period2
+#print axioms Solution.t2_k7_all_626_polygons_and_quad_cert
+#print axioms Solution.t3_k7_curvature_and_third_diff_exclusion
+#print axioms Solution.t4_k8_period2_and_quartic_prop10
+#print axioms Solution.t5_structural_barriers_exact
+#print axioms Solution.t6_tier3_log_cert_C5_to_C8
+#print axioms Tier3Periodic.Palomar.target_k5_k6_distance_weight_and_period2
+#print axioms Tier3Periodic.Palomar.target_k7_all_626_polygons_and_quad_cert
+#print axioms Tier3Periodic.Palomar.target_k7_curvature_and_third_diff_exclusion
+#print axioms Tier3Periodic.Palomar.target_k8_period2_and_quartic_prop10
+#print axioms Tier3Periodic.Palomar.target_structural_barriers_exact
+#print axioms Tier3Periodic.Palomar.target_tier3_log_cert_C5_to_C8
+#print axioms Tier3Periodic.K7PolygonCert.seven_all_626_polygons_certified
+#print axioms Tier3Periodic.K7QuadAndThin.k7_mod4_congruence_all64
+#print axioms Tier3Periodic.K7QuadAndThin.k7_thin_rank_gamma_two_thirds
+#print axioms Tier3Periodic.K8PolynomialAndPeriod2.prop10_quartic_degree_reduction
+#print axioms Tier3Periodic.K8PolynomialAndPeriod2.prop10_weighted_triple_witness
+#print axioms Tier3Periodic.StructuralBarriers.k6_d4_any_two_elements_form_deg4
+#print axioms Tier3Periodic.StructuralBarriers.area_conservation_2d_disjoint_slices
+#print axioms Tier3Periodic.StructuralBarriers.period3_cyclic_shift_zero_sum_k6
+#print axioms Tier3Periodic.Tier3LogCerts.tier3_log_conversions_verified
+#print axioms Tier3Periodic.AdversarialTests.refutes_over_tight_c56_target
+#print axioms Tier3Periodic.AdversarialTests.refutes_over_tight_c7_target
+#print axioms Tier3Periodic.AdversarialTests.refutes_over_tight_c8_target
