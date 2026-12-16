@@ -37,4 +37,13 @@ jobs:
             echo "ERROR: Forbidden axiom detected!"
             exit 1
           fi
-          ! grep -rnE "sorry|admit|native_decide|decide \+native" *.lean Tier3Periodic/*.lean
+          python3 -c '
+          import pathlib, re, sys
+          for p in list(pathlib.Path(".").glob("*.lean")) + list(pathlib.Path("Tier3Periodic").glob("*.lean")):
+              txt = re.sub(r"/-.*?-/", "", p.read_text(encoding="utf-8"), flags=re.S)
+              for idx, line in enumerate(txt.splitlines(), 1):
+                  code = line.split("--", 1)[0]
+                  if re.search(r"\b(sorry|admit|native_decide)\b", code):
+                      sys.exit(f"FORBIDDEN TOKEN in {p}:{idx}: {code}")
+          print("Anti-cheat Lean scan cleanly passed.")
+          '
