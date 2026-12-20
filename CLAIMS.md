@@ -1,4 +1,9 @@
-# Verified Claims Ledger — `erdos-142-tier3-periodic-lifts-lean4`
+# Periodic-lift claim ledger
+
+Read the [verification scope](README.md) first. Earlier counters in the manuscript describe evaluations, with repetitions. The distinct count in version 1.0.1 is 2,144. The formal structural claims are the identities and implications in [StructuralBarriers.lean](lean/Tier3Periodic/StructuralBarriers.lean). Applications to entire classes of constructions require the additional arguments in the paper.
+
+## Historical ledger for 1.0.0
+
 
 This document classifies every claim in this repository by verification boundary.
 

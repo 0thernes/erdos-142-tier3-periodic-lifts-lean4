@@ -1,39 +1,40 @@
-# Tier-3 Periodic Lifts ($k \in \{5,6,7,8\}$) — Six-Kernel Lean 4.35.0 Formalization & Structural Barriers
+# Periodic lifts for progressions of lengths 5 through 8
 
-**Author:** Alexander Stephen Donahue ([ORCID `0009-0006-8168-9648`](https://orcid.org/0009-0006-8168-9648))  
-**Affiliation:** Independent Researcher, Spokane, Washington, USA (`0_0@0thernes.art`)  
-**Repository:** [https://github.com/0thernes/erdos-142-tier3-periodic-lifts-lean4](https://github.com/0thernes/erdos-142-tier3-periodic-lifts-lean4)
+[Lean statements](lean/Solution.lean) · [Independent verifier](verify_independent.py) · [Preprint](dist/Donahue_2026_tier3_periodic_lifts_lean4.pdf) · [LaTeX](paper/main.tex) · [Replication](REPLICATION.md)
 
-> **Epistemic Status:** Erdős Problem \#142 remains **OPEN**. This repository formally verifies inside a zero-Mathlib, choice-free Lean 4.35.0 six-kernel stack all finite combinatorial certificates, modular curvature exclusions, polynomial identities, and exact `atanh` logarithm bounds underlying Tier-3 ($k = 5, 6, 7, 8$, exponent $\alpha_k = 1/3$) periodic-lift lower bounds—originally discovered by Zachary J. Lewis (Dec 2026, `ZachL111/erdos-142/periodic-lifts`)—together with **three original Structural Barrier Theorems**. Continuum sphere-discretization steps of Lewis (2026) remain unformalized paper-level reductions.
+**Erdős #142 is open.** This self-assessed preprint by Alexander Stephen Donahue studies the periodic-lift construction attributed to Zachary J. Lewis. Version 1.0.1 corrects the verification procedure. The mathematical statements and the original manuscript are preserved.
 
----
+## What the certificates show
 
-## Key Verified Constants ($k = 5, 6, 7, 8$, Binary $\log_2$ Constant $C_k$)
+| Length | Upper target for the construction constant | Smaller target rejected by the certificate |
+|---|---:|---:|
+| 5 and 6 | 5.017961 | 5.017960 |
+| 7 | 3.8889861 | 3.8889860 |
+| 8 | 3.2872548 | 3.2872547 |
 
-| Length $k$ | O'Bryant (2011) | Prior Lean 4 Multiband | Lewis (2026) Unformalized Python | **This Work (6-Kernel Lean 4.35.0)** | Delta vs. Prior Lean | Sharp Refutation |
-|---:|---:|---:|---:|---:|---:|---:|
-| **$k = 5$** | `6.000000` | `5.377440` | `5.017961` | **`< 5.017961`** | **`-0.359479`** | `5.017960` (Refuted) |
-| **$k = 6$** | `6.000000` | `5.377440` | `5.017961` | **`< 5.017961`** | **`-0.359479`** | `5.017960` (Refuted) |
-| **$k = 7$** | `6.000000` | `5.145666` | `3.888987` | **`< 3.8889861`** | **`-1.256680`** | `3.8889860` (Refuted) |
-| **$k = 8$** | `6.000000` | `5.145666` | `3.287255` | **`< 3.2872548`** | **`-1.858411`** | `3.2872547` (Refuted) |
+The [Lean module](lean/Tier3Periodic/Tier3LogCerts.lean) checks finite rational chains and inequalities. The real logarithm interpretation uses the corresponding series estimates. Passing from the construction to integer sets uses the continuum and discretization arguments in the manuscript. A rejected target for this calculation does not preclude a different construction.
 
----
+The [structural module](lean/Tier3Periodic/StructuralBarriers.lean) proves specific algebraic statements. The first gives a quartic sample vector and vanishing fifth difference. The second checks an area identity and three modular differences. The cyclic-shift result assumes three vanishing column sums. The final length calculation evaluates an expression with fixed values 1, 1 and 2. These statements alone do not prove that all alternative lifts fail. This scope applies when reading the earlier claim ledger and paper.
 
-## Original Structural Barrier Theorems (`Tier3Periodic.StructuralBarriers`)
+## Reproduce the checks
 
-1. **`k6_d4_any_two_elements_form_deg4` (`r_{6,4}(H) = 1`):** $(i^2 - 5i + 5)^2 = (25,1,1,1,1,25)$ on $i \in \{0..5\}$, and $(v, u, u, u, u, v)$ has fifth difference $0$ identically for all $u, v \in \mathbb{Z}$, forcing $\gamma = 1$ at $k=5,6$.
-2. **`area_conservation_2d_disjoint_slices`:** Period-4 circle quadratics $(0, 1, 4, 1, 0, 1)/8$ ($\Delta^3 \equiv 0 \pmod 8$) enforce $2(4\delta) + 4(16 - 2\delta) = 64$, locking any 2D disjoint-slice block to area $1/16 = (1/4)^2$.
-3. **`lewis_convex_length_barrier_r3` & `period3_cyclic_shift_zero_sum_k6`:** Euler totient barrier $2A_3 + 1 = 9 > 8$ and $3$-shift cyclic cancellation blocking $D=1$ neutral tests beyond $2/3$.
+From a fresh checkout with Python 3.12, Elan and Lean 4.35.0, run
 
----
-
-## Quick Verification
-
-```bash
+```sh
+python -I -B verify_release.py
 python -I -B verify.py --controls
 python -I -B verify_independent.py --controls
-cd lean && python run_multi_kernel_audit.py
+cd lean
+lake build
+lake env leanchecker --fresh PalomarSolution
+cd ..
+python -I -B verify_release.py --lean
 ```
 
-- **Six Lean Kernels Verified (strictly `[propext, Quot.sound]`, zero `sorry`, zero `Classical.choice`):** `lean` (`3.56s`), `leanchecker --fresh` (`58.43s`), `leanchecker-paranoid --fresh` (`77.76s`), `con-leche` (`6.19s`), `con-ron` (`3.38s`), `nanoda_bin` (`17.28s`, `1,956` declarations).
-- **Preprint PDF:** [`dist/Donahue_2026_tier3_periodic_lifts_lean4.pdf`](dist/Donahue_2026_tier3_periodic_lifts_lean4.pdf) ([LaTeX source](paper/main.tex)).
+For the 626 SEVEN polygons, the first verifier evaluates 4,240 integer triples and the second evaluates 9,616 feasible boundary intersections with multiplicities. Both report **2,144 distinct polygon–vertex pairs** after reducing coordinates as rational numbers within each polygon. Equality of the two counts alone does not establish equality of sets.
+
+The two scripts check seven and six altered inputs respectively. The earlier sixth independent control raised a failure directly. It now increments the final sequence entry, computes the fifth difference and requires the intended rejection. The primary check also mutates the quartic endpoint. All controls require the expected diagnostic. Earlier logs count the original checks.
+
+The release verifier checks the hash of every listed file and checks coverage in a Git checkout. It requires reports for 24 named declarations and accepts only subsets of `propext` and `Quot.sound`. Historical [multi-kernel output](lean/MULTI_KERNEL_AUDIT.json) records an earlier run. Current CI runs Lean and a fresh check of the Palomar entry point. It does not rerun all external kernels.
+
+[Author and citation](CITATION.cff) · [Code license](LICENSE) · [Documentation license](LICENSE-DOCS)

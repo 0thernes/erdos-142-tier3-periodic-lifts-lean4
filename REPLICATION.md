@@ -6,18 +6,25 @@
 - Optional extra independent Lean kernels (`leanchecker`, `leanchecker-paranoid`, `con-leche`, `con-ron`, `nanoda_bin`)
 - Optional `tectonic` for rebuilding `paper/build/main.pdf`
 
-## 2. Reproduce All Machine Checks
+## 2. Run the verification suite
+
+Verify a fresh checkout with `python -I -B verify_release.py` first.
+The current scripts reject seven primary and six independent altered inputs.
+The independent test now checks an altered endpoint instead of raising an error directly.
+The two evaluators count 2,144 distinct polygon–vertex pairs after rational reduction.
+These are finite checks. For the scope of the real inequalities see [the README](README.md).
+
 ```bash
-# Primary & independent blind zero-float Fraction verifiers (including 6 negative controls each):
+# Primary & independent blind zero-float Fraction verifiers (with negative controls):
 python -I -B verify.py --controls
 python -I -B verify_independent.py --controls
 
 # Build Lean 4.35.0 suite and audit axioms:
 cd lean
 lake build
-lake env lean VerifyAxioms.lean
+python -I -B ../verify_release.py --lean
 
-# Run full 6-kernel audit (where extra kernels are installed):
+# Optional historical audit in a disposable checkout with all extra kernels installed:
 python run_multi_kernel_audit.py
 ```
 

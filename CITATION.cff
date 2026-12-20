@@ -10,8 +10,8 @@ authors:
 repository-code: "https://github.com/0thernes/erdos-142-tier3-periodic-lifts-lean4"
 url: "https://0thernes.art"
 license: Apache-2.0
-version: "1.0.0"
-date-released: "2026-12-16"
+version: "1.0.1"
+date-released: "2026-12-20"
 keywords:
   - erdos-142
   - arithmetic-progressions

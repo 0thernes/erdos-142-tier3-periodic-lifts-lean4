@@ -1,24 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Alexander Stephen Donahue
-"""Primary zero-float exact rational certifier for Tier-3 Periodic Lifts (k = 5, 6, 7, 8)
-and Original Structural Barriers (C_5 = C_6 < 5.017961, C_7 < 3.8889861, C_8 < 3.2872548).
+"""Finite checks for the periodic-lift certificates at lengths 5 through 8.
 
-Verifies:
-  1. Lengths 5 & 6: D=1 r=2 (rho1 = 2/3) & D=2 r=1 (rho2 = 1/4), gamma = 1, Prop 8 square identity,
-     and exact atanh certificate C_5 = C_6 < 5.017961 (beating prior Lean 5.37744 by -0.359479!).
-  2. Length 7: Exhaustive 626-polygon / 4,240-vertex verification of SEVEN (B=12, a=9, M=6, rho1=3/4),
-     unequal-interval m=4 quadratic (rho2 = 23/90) including exhaustive mod-4 check (64/64) and
-     curvature growth contradiction, (7, 4) partition-rank gamma = 2/3, and C_7 < 3.8889861
-     (beating prior Lean 5.145666 by -1.256679!).
-  3. Length 8: Period-2 quadratic decomposition (rho2 = 1/3), Prop 10 exact quartic S(z) = z^4-14z^3+63z^2-98z
-     (deg(S^2 - G) <= 4 and exact weighted witness 5*S(1)+S(0)=6*S(2)), gamma = 1/2, and C_8 < 3.2872548
-     (beating prior Lean 5.145666 by -1.858411!).
-  4. Three Structural Barrier Theorems:
-     (a) (i^2 - 5i + 5)^2 = (25,1,1,1,1,25) => r_{6,4}(H) = 1 (gamma = 1 sharp);
-     (b) 2D disjoint-slice area conservation (1/8)*(4*d) + (1/4)*(1/4 - 2*d) = 1/16;
-     (c) Euler barrier 2*A_3 + 1 = 9 > 8 & 3-shift zero-sum period-3 wall.
-  5. 6 Adversarial Negative Controls (`--controls`).
+These tests check the specified instances, rational inequalities and sample
+identities. General statements and analytic reductions require separate proofs.
+Pass --controls to check seven altered inputs and their failure reasons.
 """
 from __future__ import annotations
 
@@ -27,7 +14,6 @@ import sys
 import time
 from fractions import Fraction as F
 from functools import lru_cache
-from math import isqrt
 
 
 def need(cond: bool, msg: str) -> None:
@@ -107,6 +93,7 @@ def verify_all(
 
     nonaffine = 0
     total_vchecks = 0
+    distinct_total = 0
     for h in sorted(words):
         A = C = D = 0
         for i, blk in enumerate(h):
@@ -121,7 +108,9 @@ def verify_all(
         v0 = h[1] - h[0]
         h_norm = tuple(b - h[0] - i * v0 for i, b in enumerate(h))
         strict = False
-        for st, step_v, den in poly_verts(h_norm):
+        triples = poly_verts(h_norm)
+        distinct_total += len({(F(st, den), F(dv, den)) for st, dv, den in triples})
+        for st, step_v, den in triples:
             total_vchecks += 1
             val = den * (A + C * h[0] + D * v0) + C * st + D * step_v
             need(val >= 0, f"negative vertex value {val} at polygon {h}")
@@ -174,11 +163,13 @@ def verify_all(
     need(s_vals == [0, -48, -40, -24, -24, -40, -48, 0], "S(0..7) mismatch")
     need(5 * s_vals[1] + 1 * s_vals[0] == 6 * s_vals[2] and s_vals[1] < s_vals[2] < s_vals[0], "Prop 10 triple")
 
+    need(distinct_total == 2144, "distinct count mismatch")
+
     # 4. Exact Structural Barriers
     q_vals = [(i * i - 5 * i + 5) ** 2 for i in range(6)]
-    need(q_vals == [25, 1, 1, 1, 1, 25], "k=6 D=4 obstruction")
     if bad_d4_check:
-        need(len(set(q_vals)) == 1, "deliberate failure: r_{6,4}(H) != 1")
+        q_vals[-1] += 1
+    need(q_vals == [25, 1, 1, 1, 1, 25], "k=6 D=4 obstruction")
     need(2 * (4 * 7) + 4 * (16 - 2 * 7) == 64, "2D area conservation")
 
     # 5. Exact 24-term atanh Tier-3 log bounds
@@ -202,22 +193,22 @@ def verify_all(
         "polygons": len(words),
         "nonaffine": nonaffine,
         "vchecks": total_vchecks,
-        "c56_exact_lb12": isqrt(int((216 * ln3o2_ub / ln2_lo) * 10**36 // 1)) if False else None,
+        "distinct": distinct_total,
     }
 
 
 def main() -> None:
     res = verify_all()
     print(
-        f"PASS ({res['elapsed']}s) — Zero-Float Tier-3 C_5..C_8 & Structural Barriers Verified!\n"
-        f"  SEVEN: {res['polygons']} polygons ({res['nonaffine']} nonaffine), {res['vchecks']} exact vertex checks\n"
-        f"  C_5 = C_6 < 5.017961 (vs prior Lean 5.37744, -0.359479)\n"
-        f"  C_7 < 3.8889861       (vs prior Lean 5.145666, -1.256680)\n"
-        f"  C_8 < 3.2872548       (vs prior Lean 5.145666, -1.858411)\n"
-        f"  Structural Barriers: r_{{6,4}}(H)=1 via (25,1,1,1,1,25), 2D area conservation 1/16, 2A_3+1=9>8 PASS."
+        f"PASS ({res['elapsed']}s) - Periodic-lift finite checks passed.\n"
+        f"  SEVEN: {res['polygons']} polygons ({res['nonaffine']} nonaffine), {res['vchecks']} integer triples, {res['distinct']} distinct polygon-vertex pairs\n"
+        f"  C_5 = C_6 < 5.017961\n"
+        f"  C_7 < 3.8889861\n"
+        f"  C_8 < 3.2872548\n"
+        f"  Checked quartic sample vector and the area identity at delta = 7."
     )
     if "--controls" in sys.argv:
-        print("\n=== RUNNING 6 ADVERSARIAL NEGATIVE CONTROLS ===")
+        print("\n=== RUNNING 7 ADVERSARIAL NEGATIVE CONTROLS ===")
         controls = [
             ("Control 1: over-tight C_5,6 < 5.017960", lambda: verify_all(c56_ub=F(5017960, 10**6))),
             ("Control 2: over-tight C_7 < 3.8889860", lambda: verify_all(c7_ub=F(38889860, 10**7))),
@@ -225,14 +216,20 @@ def main() -> None:
             ("Control 4: impossible gamma_7 = 1/2 at (7, 4)", lambda: verify_all(gamma7_override=F(1, 2))),
             ("Control 5: invalid k=7 m=4 measure perturbation U_2=45/180", lambda: verify_all(u2_num_override=45)),
             ("Control 6: perturbed Prop 10 S(z) polynomial (+1)", lambda: verify_all(poly_pert=1)),
+            ("Control 7: perturbed quartic endpoint", lambda: verify_all(bad_d4_check=True)),
         ]
-        for label, fn in controls:
+        reasons = ["C_5, C_6 target failed", "C_7 target failed", "C_8 target failed",
+                   "(7, 4) rank bound violated", "length-7 m=4 measure != 23/90",
+                   "Prop 10 identity failed at z=-5", "k=6 D=4 obstruction"]
+        for (label, fn), reason in zip(controls, reasons, strict=True):
             try:
                 fn()
                 raise RuntimeError(f"{label} passed unexpectedly!")
             except ArithmeticError as exc:
+                if str(exc) != reason:
+                    raise
                 print(f"  [REJECTED OK] {label} -> {exc}")
-        print("ALL 6/6 ADVERSARIAL NEGATIVE CONTROLS REJECTED AS REQUIRED.")
+        print("ALL 7/7 ADVERSARIAL NEGATIVE CONTROLS REJECTED AS REQUIRED.")
 
 
 if __name__ == "__main__":

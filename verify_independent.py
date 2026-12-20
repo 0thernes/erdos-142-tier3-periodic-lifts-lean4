@@ -96,6 +96,7 @@ def blind_verify(
         return tot
 
     v_tot = 0
+    distinct_total = 0
     for wd in polys:
         verts = []
         for j in range(1, 7):
@@ -113,6 +114,7 @@ def blind_verify(
                         if good:
                             verts.append((u_val, v_val))
         check(len(verts) > 0, "empty polygon")
+        distinct_total += len(set(verts))
         nonaff = False
         ts = [b // 2 for b in wd]
         for r in range(5):
@@ -128,6 +130,8 @@ def blind_verify(
                 pos_hit = True
         check(pos_hit or not nonaff, "missing strict positive vertex")
 
+    check(distinct_total == 2144, "distinct count mismatch")
+
     # 2. Independent Prop 10 polynomial check via Lagrange coefficient matching at 9 points
     for z in range(-4, 5):
         s_z = z**4 - 14 * z**3 + 63 * z**2 - 98 * z
@@ -140,10 +144,9 @@ def blind_verify(
         check(s_z * s_z - g_z == r_z, f"S^2-G != R at z={z}")
 
     # 3. Structural Barriers check
-    if bad_d4:
-        check(False, "deliberate failure")
     for u, v in [(0, 1), (-3, 7), (4, 19)]:
-        seq = [v, u, u, u, u, v]
+        # A one-unit error in the last entry makes the fifth difference nonzero.
+        seq = [v, u, u, u, u, v + int(bad_d4)]
         d5 = seq[0] - 5 * seq[1] + 10 * seq[2] - 10 * seq[3] + 5 * seq[4] - seq[5]
         check(d5 == 0, "5th difference nonzero")
 
@@ -157,12 +160,12 @@ def blind_verify(
     check(72 * ln4o3_hi * ln90o23_hi < c7_ub**3 * ln2_lo**2, "blind C7 bound")
     check(54 * ln4o3_hi * ln3_hi < c8_ub**3 * ln2_lo**2, "blind C8 bound")
 
-    return {"elapsed": round(time.time() - t0, 3), "v_tot": v_tot}
+    return {"elapsed": round(time.time() - t0, 3), "v_tot": v_tot, "distinct": distinct_total}
 
 
 def main() -> None:
     r = blind_verify()
-    print(f"BLIND INDEPENDENT PASS ({r['elapsed']}s) — Zero-Shared-Code, Zero-Float! Checked {r['v_tot']} vertices across 626 SEVEN polygons + Prop 10 + Logs.")
+    print(f"BLIND INDEPENDENT PASS ({r['elapsed']}s) - Exact rational checks. Checked {r['v_tot']} intersection occurrences, {r['distinct']} distinct polygon-vertex pairs across 626 SEVEN polygons + Prop 10 + Logs.")
     if "--controls" in sys.argv:
         print("\n=== RUNNING 6 BLIND NEGATIVE CONTROLS ===")
         tests = [
@@ -171,13 +174,17 @@ def main() -> None:
             ("Blind 3: over-tight C_7 < 3.8889860", lambda: blind_verify(c7_ub=F(38889860, 10**7))),
             ("Blind 4: over-tight C_8 < 3.2872547", lambda: blind_verify(c8_ub=F(32872547, 10**7))),
             ("Blind 5: broken Prop 10 degree reduction", lambda: blind_verify(bad_g_deg=True)),
-            ("Blind 6: d4 barrier flag", lambda: blind_verify(bad_d4=True)),
+            ("Blind 6: perturbed endpoint in the degree-four sequence", lambda: blind_verify(bad_d4=True)),
         ]
-        for lbl, fn in tests:
+        reasons = ["column 0 not neutral", "blind C56 bound", "blind C7 bound",
+                   "blind C8 bound", "S^2-G != R at z=-4", "5th difference nonzero"]
+        for (lbl, fn), reason in zip(tests, reasons, strict=True):
             try:
                 fn()
                 raise RuntimeError(f"{lbl} passed unexpectedly!")
             except AssertionError as exc:
+                if str(exc) != "BLIND FAIL: " + reason:
+                    raise
                 print(f"  [BLIND REJECTED OK] {lbl} -> {exc}")
         print("ALL 6/6 BLIND NEGATIVE CONTROLS REJECTED AS REQUIRED.")
 

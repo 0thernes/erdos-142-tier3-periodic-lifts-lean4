@@ -6,37 +6,39 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
-      - name: Run Primary & Independent Zero-Float Verifiers (+ Controls)
+      - name: Check release hashes, audit controls and arithmetic
         run: |
+          python -I -B verify_release.py
           python -I -B verify.py --controls
           python -I -B verify_independent.py --controls
-
-      - name: Install elan & Lean 4.35.0
-        run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Build Lean 4.35.0 Suite, Check Axioms & Anti-Cheat Scan
+      - name: Build the Lean package
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
+        with:
+          auto-config: "false"
+          build: "true"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+          lake-package-directory: "lean"
+      - name: Check every expected dependency report
+        run: python -I -B verify_release.py --lean
+      - name: Fresh Palomar replay and source scan
         working-directory: lean
         run: |
-          lake build
           lake env leanchecker --fresh PalomarSolution
-          OUT=$(lake env lean VerifyAxioms.lean)
-          echo "$OUT"
-          if echo "$OUT" | grep -qE "Classical\.choice|sorryAx|Lean\.ofReduceBool"; then
-            echo "ERROR: Forbidden axiom detected!"
-            exit 1
-          fi
           python3 -c '
           import pathlib, re, sys
           for p in list(pathlib.Path(".").glob("*.lean")) + list(pathlib.Path("Tier3Periodic").glob("*.lean")):
