@@ -4,17 +4,7 @@ module
 
 @[expose] public section
 
-/-!
-# Lengths 5 and 6 Circle Distance Weight (`ρ₁ = 2/3, ρ₂ = 1/4, γ = 1`, Following Lewis 2026)
-
-Constructively verifies over `Int` (universal for any positive scale `s > 0`, zero Mathlib,
-zero `Classical.choice`, zero `native_decide`):
-1. `unique_rep_two_thirds`: unique representative mod `3*s` inside `(-2*s, 2*s)` when `|pt| ≤ s` (`ρ₁ = 2/3`).
-2. `period2_two_thirds_ap_decomposition`: exact `(E² - 1) Δ x = 0` & constant step-2 identity.
-3. `rho2_quarter_exact_real_quadratic`: `Δ³ y = 0` over `ℝ` on `[0, 1/4)` (`ρ₂ = 1/4`, `k ≥ 4`).
-4. `period2_square_average_identity`: exact Prop 8 identities `x₄² - 2x₂² + x₀² = 8b²` and
-   `(x₀² + x₁²) - 2(x₁² + x₂²) + (x₂² + x₃²) = 4b²` (mean-zero period-2 cancellation!).
--/
+/-! The averaged squares have weights (1, 2, 1). Their second difference is 8 b². The third-difference congruence uses integer representatives. -/
 
 namespace Tier3Periodic.K5K6DistanceWeight
 

@@ -39,6 +39,7 @@ def blind_verify(
     tamper_seven: bool = False,
     bad_g_deg: bool = False,
     bad_d4: bool = False,
+    records: dict | None = None,
 ) -> dict[str, int | float]:
     t0 = time.time()
 
@@ -125,6 +126,9 @@ def blind_verify(
         for u_val, v_val in verts:
             v_tot += 1
             c = eval_cost(wd, u_val, v_val)
+            if records is not None:
+                key = (wd, u_val, v_val)
+                check(records.setdefault(key, c) == c, "inconsistent intersection")
             check(c >= 0, f"cost < 0: {c}")
             if c > 0:
                 pos_hit = True

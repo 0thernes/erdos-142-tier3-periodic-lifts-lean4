@@ -1,173 +1,248 @@
-\PassOptionsToPackage{hyphens}{url}
-\documentclass[11pt,reqno]{amsart}
-
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amsthm,amssymb,mathtools}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage{microtype}
-\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
-
-\usepackage[margin=1.0in]{geometry}
-\setlength{\emergencystretch}{2.5em}
-
-\newtheorem{theorem}{Theorem}[section]
+\usepackage{lmodern,amsmath,amsthm,amssymb,booktabs,xcolor}
+\definecolor{ink}{RGB}{24,54,79}
+\definecolor{sea}{RGB}{3,105,112}
+\definecolor{wash}{RGB}{215,234,232}
+\usepackage[colorlinks=true,linkcolor=sea,urlcolor=sea,citecolor=sea,
+pdfauthor={Alexander Stephen Donahue},pdftitle={Two strips and a square orbit}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\makeatletter
+\def\ps@grid{\def\@oddhead{\normalfont\rightmark\hfil\thepage}\let\@evenhead\@oddhead\let\@oddfoot\@empty\let\@evenfoot\@empty}
+\makeatother
+\pagestyle{grid}
+\markright{\small\color{ink}ERD\H OS 142\quad / \quad PERIODIC LIFTS\hfill RESEARCH NOTE\quad 1.1.0\qquad}
+\newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
-\theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
-\newtheorem{remark}[theorem]{Remark}
-
-\newcommand{\id}[1]{\texttt{#1}}
-
-\title[Tier-3 Periodic Lifts and Barriers ($k=5..8$)]{Machine-Checked Tier-3 Periodic-Lift Certificates and Structural Barriers}
-
-\author{Alexander Stephen Donahue}
-\address{Independent Researcher, Spokane, Washington, USA}
-\email{0\_0@0thernes.art}
-\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. GitHub: \url{https://github.com/0thernes/erdos-142-tier3-periodic-lifts-lean4}.}
-
-\subjclass[2020]{Primary 11B25; Secondary 11P70, 05D10, 68V15}
-\keywords{Erd\H{o}s Problem \#142, arithmetic progressions, Behrend-type constructions, periodic lifts, Lean 4 formalization, structural barriers}
-
+\newcommand{\T}{\mathbb T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\head}[1]{\par\medskip{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\modname}[1]{{\small\ttfamily #1}}
+\raggedbottom
 \begin{document}
+\thispagestyle{plain}
+{\small\color{sea}\bfseries ADDITIVE COMBINATORICS\quad / \quad CORRECTED PREPRINT\quad 1.1.0}
+\par\bigskip
+{\color{ink}\LARGE\bfseries Two strips and a square orbit\par}
+{\large Finite certificates for periodic lifts at lengths five through eight\par}
+\medskip
+\textbf{Alexander Stephen Donahue}\hfill 20 December 2026\\
+Independent Researcher, Spokane, Washington, USA\hfill
+\href{https://orcid.org/0009-0006-8168-9648}{ORCID 0009-0006-8168-9648}
+\par\medskip
+\textbf{Abstract.} A restricted family of two rectangles on the torus has area
+$1/16$. We show that exclusion of the translated square orbit used in an
+earlier argument permits area $3/8$ on the very same horizontal support.
+We characterize the equal-area pairs on every integer grid, and report
+exact checks of finite data for the periodic lifts of Lewis~\cite{Lewis}.
+The analytic passage to progression-free sets lies outside the Lean
+development. The general asymptotic question remains open.
 
-\begin{abstract}
-We present the first constructive, zero-Mathlib, choice-free Lean~4.35.0 formalization of all finite certificates, algebraic reduction identities, and exact rational logarithm bounds underlying the Tier-3 periodic-component lower bounds of Lewis~(2026) for sets avoiding $k$-term arithmetic progressions ($k \in \{5,6,7,8\}$), together with three original machine-checked \emph{Structural Barrier Theorems} explaining why these periodic-lift rates are rigid under natural extensions. Using pure integer/$\mathbb{N}$ kernel arithmetic and exact $\operatorname{atanh}$ Taylor enclosures verified across six independent Lean kernels strictly under \id{[propext, Quot.sound]} (zero \id{sorry}, zero \id{Classical.choice}, zero \id{native\_decide}), we certify $C_5 = C_6 < 5.017961$ (improving prior machine-checked Lean~4 bounds of $5.37744$ by $-0.359479$), $C_7 < 3.8889861$ (improving $5.145666$ by $-1.256680$), and $C_8 < 3.2872548$ (improving $5.145666$ by $-1.858411$). Every finite component---including all $626$ polygons ($4{,}240$ vertex checks) of Lewis's Stage-1 test $\mathrm{SEVEN}$, the $k=7$ $m=4$ mod-$4$ quadratic exclusion ($\rho_2 = 23/90$, $\gamma = 2/3$), and the $k=8$ Proposition~10 quartic polynomial graph $S(z)^2 - G(z) = R(z)$---passes two independent zero-float Python \id{Fraction} verifiers ($6/6$ adversarial negative controls rejected) and Lean~4.35 adversarial boundary refutations. On the theoretical side, we formalize three exact obstructions that lock Tier-3 below further single-step refinements: (i) the $(k=6, D=4)$ squared-quadratic pattern $(i^2-5i+5)^2 = (25,1,1,1,1,25)$ forcing $r_{6,4}(H)=1$; (ii) the 2D disjoint-slice area conservation law $2(4\delta) + 4(16-2\delta) = 64$ ($\mathrm{Area} = 1/16$) induced by period-$4$ circle quadratics in $\mathbb{Z}/8\mathbb{Z}$; and (iii) the Euler totient barrier $2A_3 + 1 = 9 > 8$ alongside $3$-shift period-$3$ cyclic mean cancellation. Erd\H{o}s Problem~\#142 remains open, and we delineate strictly between machine-checked finite/algebraic certificates and unformalized analytic sphere-discretization arguments.
-\end{abstract}
+\head{1.\quad A necessary correction}
+Use representatives in $[0,1)$ for $\T=\mathbb R/\Z$ and normalized area $\mu$
+on $\T^2$. For $0\le u,v\le1$ put
+\[
+ B(u,v)=\bigl([0,1/8)\times[0,u)\bigr)\ \cup\
+        \bigl([1/4,1/2)\times[0,v)\bigr).
+\]
+Consider the six horizontal coordinates $x_i=t+i^2/8\bmod1$ for
+$0\le i\le5$. Their residues before translation, in eighths, are
+$(0,1,4,1,0,1)$. The three third differences are $-8,8,0$.
 
-\maketitle
+\begin{theorem}\label{thm:max}
+For every $t\in\T$ and every choice of the vertical coordinates, the six
+points cannot all belong to $B(u,v)$. The same assertion holds for the
+first five. Among these sets the maximum area is $3/8$, attained only
+when $u=v=1$.
+\end{theorem}
+\begin{proof}
+The horizontal projection is contained in $[0,1/2)$. If the first point
+belongs, then $0\le t<1/2$, so $x_2=t+1/2$ lies in $[1/2,1)$.
+The two strips are disjoint. Thus $\mu(B)=u/8+v/4\le3/8$, with equality
+precisely when both heights are one.
+\end{proof}
 
-\section{Introduction}
+The half-open endpoints matter. In particular, $x_0=0$ forces $x_2=1/2$,
+an excluded endpoint. No assumption on the heights enters this exclusion.
+Other quadratic patterns can still occur. For example, at full height
+one may keep the horizontal coordinate zero and take vertical coordinates
+$i^2/8\bmod1$. Thus the larger area does not furnish a new
+progression-free construction.
 
-Erd\H{o}s Problem~\#142 asks for the asymptotic growth of $r_k(N)$, the maximum size of a subset of $\{1,\dots,N\}$ containing no nontrivial $k$-term arithmetic progression ($k$-AP). For $k \ge 5$, following Behrend~(1946), Rankin~(1961), \L{}aba--Lacey, and O'Bryant~(2011)~\cite{OBryant2011}, Elkin--Rankin variants establish lower bounds of the form
-\begin{equation}
-r_k(N) \ge N \exp\!\left(-C_k (\log N)^{1/(\lfloor \log_2 k \rfloor + 1)} + o(\dots)\right)
-\qquad (\alpha_k = \tfrac{1}{3} \text{ on Tier-3, } k \in \{5,6,7,8\}).
-\end{equation}
-On Tier-3 ($k=5,6,7,8$, exponent $1/3$), O'Bryant~(2011) obtained $C_k = 6$ for $5 \le k \le 8$, Candido~(2026) reached $C_5 = 5.6791$, and prior formalizations in Lean~4~\cite{DonahuePrior} achieved $C_5 = C_6 < 5.37744$ and $C_7 = C_8 < 5.145666$ via multi-band Elkin--Rankin parameters. Recently, Lewis~(2026)~\cite{Lewis2026} introduced periodic-component lifting across digits of rank $D \in \{1,2\}$ combined with sparse thinning and polynomial graph constraints, obtaining sharper asymptotic constants $C_5 = C_6 \approx 5.01796074$, $C_7 \approx 3.88898610$, and $C_8 \approx 3.28725476$ in an unformalized manuscript backed by floating-point Python scripts.
+\newpage
+\head{2.\quad The equal-area family and its grid points}
+The earlier version used the parameter pair
+\[
+                u=4\delta,\qquad v=1/4-2\delta.
+\]
+Both are heights of ordinary subintervals of the unit interval exactly for
+$0\le\delta\le1/8$. On this range direct substitution gives $\mu(B)=1/16$.
+Conversely, $u+2v=1/2$ and the height constraints imply $0\le u\le1/2$,
+so $\delta=u/4$ recovers every such pair.
 
-\subsection*{Contributions and Honest Verification Boundaries}
-This work makes two concrete, cleanly separated contributions:
-\begin{enumerate}
-    \item \textbf{Six-Kernel Constructive Lean~4.35.0 Formalization of Tier-3 Finite Certificates ($k=5..8$).} We formally verify inside a zero-Mathlib, choice-free Lean~4.35.0 kernel stack every combinatorial certificate, finite polyhedral exhaustion, algebraic degree reduction, and exact $\operatorname{atanh}$ logarithm conversion establishing the improved machine-checked binary constants
-    \begin{align*}
-        C_5 = C_6 &< 5.017961 \quad (\Delta = -0.359479), \\
-        C_7 &< 3.8889861 \quad (\Delta = -1.256680), \qquad
-        C_8 < 3.2872548 \quad (\Delta = -1.858411),
-    \end{align*}
-    together with sharp rational lower-bound refutations at $5.017960$, $3.8889860$, and $3.2872547$. All proofs audit cleanly across six independent kernels (\id{lean}, \id{leanchecker}, \id{leanchecker-\allowbreak paranoid}, \id{con-\allowbreak leche}, \id{con-\allowbreak ron}, and \id{nanoda\_\allowbreak bin}) under \id{[propext, Quot.sound]}.
-    \item \textbf{Three Original Exact Structural Barrier Theorems.} Rather than leaving Tier-3 rates empirical, we discover and machine-check exact integer obstructions explaining why Stage-1/Stage-2 extensions stall at $\rho_1 = 2/3$ ($k=5,6$), $\rho_2 = 1/4$ ($D=2, k=5,6$), and $r_{6,4}(H) = 1$ ($D=4, k=6$).
-\end{enumerate}
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(408,126)
+\put(10,22){\color{wash}\rule{96pt}{96pt}}
+\put(10,22){\color{sea}\rule{12pt}{24pt}}
+\put(34,22){\color{sea}\rule{24pt}{12pt}}
+\put(10,22){\color{ink}\framebox(96,96){}}
+\put(156,22){\color{wash}\rule{96pt}{96pt}}
+\put(156,22){\color{sea}\rule{12pt}{48pt}}
+\put(156,22){\color{ink}\framebox(96,96){}}
+\put(302,22){\color{wash}\rule{96pt}{96pt}}
+\put(302,22){\color{sea}\rule{12pt}{96pt}}
+\put(326,22){\color{sea}\rule{24pt}{96pt}}
+\put(302,22){\color{ink}\framebox(96,96){}}
+\put(0,2){\makebox(116,12){\small $\delta=1/16$}}
+\put(146,2){\makebox(116,12){\small $\delta=1/8$}}
+\put(292,2){\makebox(116,12){\small $u=v=1$}}
+\end{picture}
 
-\noindent\textbf{Explicit Epistemic Boundary.} We generously credit Z.~J.~Lewis~(2026)~\cite{Lewis2026} for discovering the underlying periodic-lift constructions ($\mathrm{SEVEN}$, $m=4$ mod-$4$ quadratic exclusion, and Proposition~10 quartic graph $S(z)$). The continuum asymptotic translation from digit-block parameters $(\rho_1, \rho_2, \gamma)$ to asymptotic $r_k(N)$ via high-dimensional sphere intersection, measure preservation, and base-$b$ digit carry-isolation remains a paper-level analytic proof~\cite{Lewis2026}; our Lean~4.35.0 kernel verifies the exact algebraic, modular, combinatorial, polyhedral, and logarithmic foundations without floating-point rounding or \id{sorry}.
+{\small\color{ink}The first two dark regions have area $1/16$. The last has area $3/8$.}
+\end{center}
+If one instead projects intervals of arbitrary length onto the circle,
+the signed polynomial identity no longer computes their areas. At
+$\delta=1$ the first vertical interval covers the circle and the second is empty,
+giving area $1/8$. This is a counterexample to the unrestricted formula.
 
-\begin{table}[htbp]
-\centering
-\caption{Tier-3 ($k \in \{5,6,7,8\}$, exponent $1/3$) progression-free lower-bound binary constants $C_k$ (smaller is stronger).}
-\label{tab:tier3-comparison}
-\begin{tabular}{@{}lcccc@{}}
+\begin{proposition}\label{prop:grid}
+Let $m\ge1$ be an integer. For heights $a/(8m), b/(8m)$ with
+$a,b\in\{0,\ldots,8m\}$ there are exactly $2m+1$ pairs of area $1/16$.
+They are
+\[
+             (a,b)=(2e,2m-e),\qquad e=0,\ldots,2m.
+\]
+The subfamily $\delta=d/(8m)$ with integral $d$ accounts for $m+1$ pairs.
+\end{proposition}
+\begin{proof}
+The numerator of the area over $64m$ is $a+2b$. Equating it to $4m$
+forces $e=2m-b=a/2$, and the constraints give $0\le e\le2m$.
+Each such integer yields one admissible pair. Integral $d$ selects the even
+values $e=2d$ and requires $0\le d\le m$.
+\end{proof}
+At $m=8$, set $d=64\delta$. In the admissible range the earlier integer
+expression $2(4d)+4(16-2d)=64$ computes $1024\mu(B)$.
+As an identity of integers it is unrestricted.
+
+\newpage
+\head{3.\quad What the finite calculations establish}
+Write $r_k(N)$ for the largest size of a subset of $\{0,\ldots,N-1\}$
+without a nonconstant $k$-term arithmetic progression. We follow the
+binary normalization in Lewis~\cite{Lewis}. For $5\le k\le8$ one has
+$\lceil\log_2 k\rceil=3$. The construction aims at a bound of the form
+\[
+      r_k(N)\ \ge\ N\,2^{-(C_k+o(1))(\log_2 N)^{1/3}} .
+\]
+The cube root applies also at length eight. Changing from binary to
+natural logarithms requires a corresponding change of coefficient.
+The coefficients below refer to one construction and need not be optimal.
+
+\textbf{Distance weights at lengths five and six.}
+For positive integer $s$, if $|p|\le s$ then any representative of $p$
+modulo $3s$ in $(-2s,2s)$ equals $p$. Indeed adding any nonzero multiple
+moves it outside the open interval.
+For integers $y_j\in[0,s)$, a third difference divisible by $4s$ vanishes,
+since the positive and negative parts each have total weight four.
+For $x_i=a+ib+(-1)^i w$ put $Y_i=x_i^2+2x_{i+1}^2+x_{i+2}^2$.
+Expansion gives
+\[
+         x_4^2-2x_2^2+x_0^2=Y_0-2Y_1+Y_2=8b^2.
+\]
+The middle weight two is essential in this formula.
+
+\textbf{Length seven.} The affine test uses the rows of the SEVEN table.
+The Lean evaluator tests twelve rational midpoints, partitioning the
+remaining coordinate at the induced cuts. It checks the resulting
+finite predicates using natural-number pairs to represent signed values.
+Turning those predicates into a test on the whole continuum requires
+the partition and linearity arguments in the construction.
+The Python programs find 626 polygon labels, of which 510 are nonaffine.
+Counting feasible intersections with multiplicity yields 9,616, while
+the other enumeration gives 4,240 integer triples. After rational reduction
+and coordinate translation, the lists agree on all 2,144 label--vertex
+pairs and their exact costs.
+
+A further check gives $(60+40+44+40)/(4\cdot180)=23/90$.
+The curvature inequality assumes $a+b+c\ge0$, $a-b+c\ge0$, $t^2\ge1$
+and integral inputs. Under these assumptions
+$a+bt+ct^2\ge-(t^2-1)a$, since $a+c\ge |b|$ and $t^2\ge |t|$.
+
+\textbf{Length eight.} With $z\in\Z$, set $G(z)=\prod_{j=0}^7(z-j)$ and
+$S(z)=z^4-14z^3+63z^2-98z$. The formal polynomial identity reads
+\[
+         S(z)^2-G(z)=-56z^4+784z^3-3464z^2+5040z .
+\]
+At the first three integers $S$ has values $0,-48,-40$, so
+$5S(1)+S(0)=6S(2)$. These finite identities are ingredients of the
+polynomial graph argument. They alone do not give an asymptotic bound.
+
+\textbf{Additional identities.} The samples of $(i^2-5i+5)^2$ at $0,\ldots,5$
+are $(25,1,1,1,1,25)$. The fifth difference of $(v,u,u,u,u,v)$ vanishes.
+For six rows of three weights with each column sum zero, the three cyclic
+diagonal sums add to zero because every entry occurs once. These observations
+do not rule out general improvements to the lifting method.
+
+\newpage
+\head{4.\quad Rational enclosures and verification scope}
+Let $L(x)=\log_2 x$. The following intervals bound the cube roots of
+the displayed expressions. Each endpoint is a terminating decimal
+interpreted exactly as a rational number.
+\begin{center}
+\begin{tabular}{@{}clrr@{}}
 \toprule
-Work / Verification Regime & $C_5$ & $C_6$ & $C_7$ & $C_8$ \\
+$k$ & $C_k^3$ & Lower endpoint & Upper endpoint\\
 \midrule
-O'Bryant (2011)~\cite{OBryant2011} (Paper) & $6.000000$ & $6.000000$ & $6.000000$ & $6.000000$ \\
-Candido (2026) (Paper) & $5.679100$ & --- & --- & --- \\
-Prior Lean~4 Multiband~\cite{DonahuePrior} & $5.377440$ & $5.377440$ & $5.145666$ & $5.145666$ \\
-Lewis (2026)~\cite{Lewis2026} (Python) & $5.017961$ & $5.017961$ & $3.888987$ & $3.287255$ \\
-\textbf{This Work (Lean~4.35.0)} & $\mathbf{< 5.017961}$ & $\mathbf{< 5.017961}$ & $\mathbf{< 3.8889861}$ & $\mathbf{< 3.2872548}$ \\
-\midrule
-Delta vs.\ Prior Lean~4 & $\mathbf{-0.359479}$ & $\mathbf{-0.359479}$ & $\mathbf{-1.256680}$ & $\mathbf{-1.858411}$ \\
-Sharp Adversarial Refutation & $5.017960$ & $5.017960$ & $3.8889860$ & $3.2872547$ \\
+$5,6$ & $216 L(3/2)$ & $5.017960$ & $5.017961$\\
+$7$ & $72 L(4/3)L(90/23)$ & $3.8889860$ & $3.8889861$\\
+$8$ & $54 L(4/3)L(3)$ & $3.2872547$ & $3.2872548$\\
 \bottomrule
 \end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig1_tier3_leapfrog_and_prop10.png}
-\caption{(a) Machine-checked Lean~4 binary constants $C_5..C_8$ vs.\ O'Bryant~(2011) and prior Lean~4 multiband bounds. (b) Exact $k=8$ Proposition~10 quartic polynomial $S(z) = z^4 - 14z^3 + 63z^2 - 98z$ showing the weighted collinear witness $5S(1)+S(0) = 6S(2) = -240$.}
-\label{fig:leapfrog-prop10}
-\end{figure}
-
-\section{Formalized Tier-3 Periodic-Lift Certificates ($k = 5, 6, 7, 8$)}
-
-\subsection{Lengths $5$ and $6$: Distance Weights and Period-2 Cancellation}
-Using module \id{K5K6\allowbreak Distance\allowbreak Weight}, we formalize Lewis's $k \in \{5,6\}$ lifting regime ($\rho_1 = 2/3$, $\rho_2 = 1/4$, $\gamma = 1$, giving $C_5 = C_6 = (216 \log_2(3/2))^{1/3} < 5.017961$):
-\begin{theorem}[Distance weights and period-$2$ cancellation]
-For every positive integer scale $s > 0$, \id{unique\_\allowbreak rep\_\allowbreak two\_\allowbreak thirds}, \id{rho2\_\allowbreak quarter\_\allowbreak exact\_\allowbreak real\_\allowbreak quadratic}, and \id{period2\_\allowbreak square\_\allowbreak average\_\allowbreak identity} prove:
-\begin{enumerate}
-    \item If $|pt| \le s$, $-2s < d_1, d_2 < 2s$, and $d_j \equiv pt \pmod{3s}$, then $d_1 = d_2$ (exact circle lift uniqueness on $\rho_1 = 2/3$ without carry wrapping).
-    \item If $y_0,y_1,y_2,y_3 \in [0, s)$ satisfy $y_3 - 3y_2 + 3y_1 - y_0 = 4qs$, then $q = 0$ and $\Delta^3 y = 0$ identically ($\rho_2 = 1/4$, $k \ge 4$).
-    \item For any $a, b, u_0 \in \mathbb{Z}$ generating a period-$2$ perturbed arithmetic progression $x_i = a + ib + (-1)^i u_0$, the step-$2$ second difference eliminates $u_0$, $x_4^2 - 2x_2^2 + x_0^2 = 8b^2$, and the step-$1$ binomial smoothing $y_i = x_i^2 + 2x_{i+1}^2 + x_{i+2}^2$ eliminates both $au_0$ and $bu_0$ cross-terms identically: $y_0 - 2y_1 + y_2 = 8b^2$.
-\end{enumerate}
-\end{theorem}
-
-\subsection{Length $7$: Exhaustive 626-Polygon Stage-1 Proof and Curvature Exclusion}
-In modules \id{Tier3Periodic.K7PolygonCert} and \id{Tier3Periodic.K7QuadAndThin}, we construct a pure-$\mathbb{N}$ kernel evaluator (encoding signed integers as pairs $(p,n) \in \mathbb{N}^2$ so Lean~4's kernel uses GMP primitives exclusively, eliminating \id{Int} constructor overhead across all six verification kernels) covering every finite obligation for $C_7 = (72 \log_2(4/3)\log_2(90/23))^{1/3} < 3.8889861$:
-\begin{itemize}
-    \item \id{seven\_row\_neutrality}: all $10$ weight columns of $\mathrm{SEVEN}$ ($B=12, a=9, M=6$, $\rho_1 = 3/4$) sum to $0$ (shifted sum $140$ across $7$ coordinates).
-    \item \id{seven\_critical\_complete} and \id{seven\_midpoints\_exact}: the $13$ Farey critical endpoints $\{i/j : 1 \le j \le 6, 0 \le i \le j\}$ strictly partition $[0,1]$ into $12$ open chambers tested at exact reduced midpoints $\{1/12, \dots, 11/12\}$.
-    \item \id{seven\_all\_626\_polygons\_certified}: certifies every vertex of all $626$ valid polygons ($510$ nonaffine strictly positive, $116$ affine nonnegative, $4{,}240$ vertex checks) completely inside Lean~4's kernel via $12$ chamber lemmas without external oracle trust.
-    \item Stage-2 ($m=4$, $\rho_2 = 23/90$ via \id{k7\_m4\_measure\_23\_90}): exhaustive $64$-case proof (\id{k7\_mod4\_congruence\_all64}) that $p_1 - 2p_3 + p_5 \equiv 2 \pmod 4$ forces an odd-coordinate escape; combined with universal quadratic curvature growth (\id{quad\_curvature\_growth}, showing $a+b+c, a-b+c \ge 0$ and $t^2 \ge 1 \implies a+bt+ct^2 \ge (t^2-1)(-a)$) and \id{k7\_odd\_curvature\_exceeds\_one\_twelfth} ($\{15/180, 3/36\} \ge 1/12$), this eliminates all nontrivial circle lifts, while \id{k7\_thin\_rank\_gamma\_two\_thirds} exhaustively verifies $\gamma = 2/3$ across all $(7,4)$ thinning parameters.
-\end{itemize}
-
-\subsection{Length $8$: Period-2 Quadratic Lift and Proposition~10 Quartic Polynomial Graph}
-In \id{Tier3Periodic.K8PolynomialAndPeriod2}, yielding $C_8 = (54 \log_2(4/3)\log_2 3)^{1/3} < 3.2872548$:
-\begin{theorem}[Length-$8$ quartic degree reduction and weighted witness]
-Let $S(z) = z(z(z(z-14)+63)-98)$ and $G(z) = \prod_{i=0}^{7}(z-i)$. Verified in \id{prop10\_quartic\_degree\_reduction} and \id{prop10\_weighted\_triple\_witness}, under the reflection substitution $u = z(z-7)$, $G(z) = u(u+6)(u+10)(u+12)$ and $S(z) = u^2 + 14u$, yielding the exact degree-$4$ remainder polynomial identity
+\end{center}
+For $x>1$ put $z=(x-1)/(x+1)$ and define
 \[
-    S(z)^2 - G(z) = -56z^4 + 784z^3 - 3464z^2 + 5040z \qquad (\forall z \in \mathbb{Z}).
+ P_n(z)=2\sum_{j=0}^{n-1}\frac{z^{2j+1}}{2j+1},
+ \qquad R_n(z)=\frac{2z^{2n+1}}{(2n+1)(1-z^2)} .
 \]
-Moreover, $S(0..7) = (0, -48, -40, -24, -24, -40, -48, 0)$ satisfies strict monotonicity $S(1) < S(2) < S(0)$ and exact weighted linearity $5S(1) + S(0) = 6S(2) = -240$, forbidding $8$-APs within the rank-$2$ graph layer ($\gamma = 1/2$, $\rho_2 = 1/3$).
-\end{theorem}
+Integrating the finite geometric expansion of $2/(1-t^2)$ from $0$ to $z$
+gives $P_n(z)<\ln x<P_n(z)+R_n(z)$. Indeed the remainder integrand is
+$2t^{2n}/(1-t^2)$, strictly positive for $t>0$ and bounded above by
+$2t^{2n}/(1-z^2)$, strictly so in the interior. The term counts at
+$x=2,3/2,4/3,90/23,3$ are respectively $14,10,10,18,16$.
 
-\section{Original Structural Barrier Theorems Locking Tier-3}
+Use lower numerators and upper denominators for the lower endpoints,
+and the opposite choices for the upper endpoints. All denominators are
+positive. Cross multiplication compares the resulting rationals with
+the cubes of the decimal endpoints. The Lean lower comparisons exclude
+a strict inequality below the lower target. Strictness for the real
+logarithm follows from the integral estimate. No optimality claim follows
+from rejecting a smaller target for this particular expression.
 
-To explain \emph{why} natural Stage-1/Stage-2 extensions cannot breach $C_5..C_8$ without fundamentally higher-rank polynomial-graph coupling, we discover and verify three exact obstructions in \id{Tier3Periodic.StructuralBarriers}:
+\textbf{Formal interface.} The four new statements in
+\modname{StructuralBarriers.lean} exclude the translated horizontal pair
+on the grid of denominator $8s$, test the range of $d$, characterize
+the equal-area pairs and give the sharp numerator bound $24m$ over $64m$.
+They are integer statements. The real-area proof is in
+Theorem~\ref{thm:max} and Proposition~\ref{prop:grid}.
+The other modules provide rational chains, finite tests and polynomial
+identities. The analytic logarithm argument, continuum reductions and
+passage to integer sets remain paper arguments.
 
-\begin{theorem}[Unimprovable $(k=6, D=4)$ Binary Thinning: $r_{6,4}(H) = 1$]
-Let $q(i) = (i^2 - 5i + 5)^2$ for $i \in \mathbb{Z}$. On $i \in \{0,1,2,3,4,5\}$, $q$ evaluates exclusively to $(25, 1, 1, 1, 1, 25)$ (\id{k6\_d4\_any\_two\_elements\_form\_deg4}). Consequently, for every pair of integers $u, v \in \mathbb{Z}$, the symmetric $6$-tuple $(v, u, u, u, u, v)$ interpolates a polynomial of degree $\le 4$ (with fifth difference $v - 5u + 10u - 10u + 5u - v = 0$ identically). Hence any $2$-element set admits a nonconstant degree-$4$ pattern of length $6$, proving $r_{6,4}(H) = 1$ and locking $\gamma = 1$ at $k=5,6$.
-\end{theorem}
+\textbf{Reproduction.} The
+\href{https://github.com/0thernes/erdos-142-tier3-periodic-lifts-lean4/blob/v1.1.0/REPLICATION.md}{release guide}
+lists the Lean 4.35.0 build, fresh replays, 36 dependency reports, two
+Python programs with seven and six negative controls, and the coordinate
+comparison. Historical multi-kernel logs concern an earlier edition.
+AI tools assisted with code, checking and exposition. This note is a
+preprint and has not undergone external peer review.
 
-\begin{theorem}[2D Disjoint-Slice Area Conservation at $D=2, k=5,6$]
-Consider any two-band disjoint-slice quadratic configuration $B_2 = ([0, 1/8) \times [0, 4\delta)) \cup ([1/4, 1/2) \times [0, 1/4 - 2\delta))$ designed to bypass $\rho_2 = 1/4$ on $\mathbb{T}^2$. Eliminating the period-$4$ circle quadratic orbit $(0, 1, 4, 1, 0, 1)/8$ modulo $1$ (whose third differences vanish modulo $8$: \id{area\_conservation\_2d\_disjoint\_slices}) couples the band heights so the total planar measure satisfies
-\[
-    2(4\delta) + 4(16 - 2\delta) = 64 \quad \forall \delta \in \mathbb{Z}
-    \qquad\Longleftrightarrow\qquad
-    \mu(B_2) = \tfrac{1}{8}(4\delta) + \tfrac{1}{4}\!\left(\tfrac{1}{4} - 2\delta\right) = \tfrac{1}{16} = \left(\tfrac{1}{4}\right)^2.
-\]
-\end{theorem}
-
-\begin{theorem}[$D=1$ Totient Length Wall and $3$-Shift Mean Cancellation]
-Let $A_3 = \varphi(1)+\varphi(2)+\varphi(3) = 4$. Single-interval convex tests beating $\rho_1 = 2/3$ require $k \ge 2A_3 + 1 = 9 > 8$ (\id{lewis\_convex\_length\_barrier\_r3}), while for any $k=6$ residue-neutral multi-band weight table $f : \{0..5\}\times\{0..2\} \to \mathbb{Z}$ with zero column sums $\sum_{i=0}^5 f(i,r) = 0$, the sum over the three cyclic period-$3$ shifts vanishes identically (\id{period3\_cyclic\_shift\_zero\_sum\_k6}), blocking unbiased $2$-AP lifts beyond $2/3$.
-\end{theorem}
-
-\section{Constructive Logarithms, Six-Kernel Audit, and Reproducibility}
-
-In \id{Tier3Periodic.Tier3LogCerts}, we construct exact rational upper/lower brackets via $\ln((1+z)/(1-z)) = 2\sum_{n\ge 0} z^{2n+1}/(2n+1)$ at $z \in \{1/3, 1/5, 1/7, 67/113\}$ (geometric remainder tails explicitly bounded), proving without floating point that
-\begin{align*}
-    216 \ln(3/2) &< 5.017961^3 \ln 2, \\
-    72 \ln(4/3)\ln(90/23) &< 3.8889861^3 (\ln 2)^2, \qquad
-    54 \ln(4/3)\ln 3 < 3.2872548^3 (\ln 2)^2,
-\end{align*}
-and refuting $5.017960$, $3.8889860$, and $3.2872547$ in \id{AdversarialTests.lean}.
-
-Every Lean theorem in \id{PalomarSolution} and \id{VerifyAxioms} builds cleanly with zero \id{sorry}, zero Mathlib, strict \id{[propext, Quot.sound]} axiom usage (zero \id{Classical.choice}), and independent verification across \id{lean}, \id{leanchecker}, \id{leanchecker-paranoid}, \id{con-leche}, \id{con-ron}, and \id{nanoda\_bin}, supplemented by two independent zero-float Python~\id{Fraction} verifiers (\id{verify.py} and \id{verify\_independent.py}, each rejecting $6/6$ injected negative controls).
-
-\section*{AI Assistance and Epistemic Integrity Disclosure}
-Sections of this repository (Lean~4 formalization engineering, \id{Fraction} verification scripts, and \LaTeX{} preparation) were developed with AI coding assistance under human supervision of the author. All mathematical claims proved inside Lean~4 are mechanically verified independently by six separate Lean kernels strictly under \id{[propext, Quot.sound]} and dual exact Python arithmetic suites; unformalized analytic continuum steps of~\cite{Lewis2026} are explicitly marked as external paper-level reductions.
-
-\begin{thebibliography}{9}
-\bibitem{OBryant2011}
-K.~O'Bryant, \emph{Sets of integers that do not contain long arithmetic progressions}, Electron.\ J.\ Combin.\ \textbf{18} (2011), P59.
-\bibitem{Lewis2026}
-Z.~J.~Lewis, \emph{Periodic-component lifts and polynomial-graph lower bounds for $k$-AP-free sets}, Preprint, Dec.\ 2026 (\id{ZachL111/erdos-142/periodic-lifts}).
-\bibitem{DonahuePrior}
-A.~S.~Donahue, \emph{Prior Lean~4 multiband Elkin--Rankin lower bounds ($C_5 = C_6 < 5.37744$, $C_7 = C_8 < 5.145666$)}, 0thernes Research Archive (2026).
+\begin{thebibliography}{1}
+\bibitem{Lewis} Z.~J. Lewis, \emph{Periodic components in constructions of
+progression-free sets}, December 2026, Theorem~1 and the periodic lift
+calculations.
+\href{https://github.com/ZachL111/erdos-142/blob/51801158fdfaca691de9aa423e6a38eec4c5013b/periodic-lifts/main.tex}{Manuscript source, revision 51801158}.
 \end{thebibliography}
-
 \end{document}

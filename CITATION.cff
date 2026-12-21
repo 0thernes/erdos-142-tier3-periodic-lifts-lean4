@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-title: "Machine-Checked Tier-3 Periodic-Lift Certificates and Structural Barriers for r_5..r_8 (Erdos Problem #142)"
-message: "If you use this Lean 4 formalization, verification scripts, or structural barrier theorems, please cite this work."
+title: "Two strips and a square orbit. Finite certificates for periodic lifts at lengths five through eight"
+message: "Cite the release tag, software version and exact commit used for verification."
 type: software
 authors:
   - family-names: Donahue
@@ -10,8 +10,8 @@ authors:
 repository-code: "https://github.com/0thernes/erdos-142-tier3-periodic-lifts-lean4"
 url: "https://0thernes.art"
 license: Apache-2.0
-version: "1.0.1"
-date-released: "2026-12-20"
+version: "1.1.0"
+date-released: "2026-12-21"
 keywords:
   - erdos-142
   - arithmetic-progressions

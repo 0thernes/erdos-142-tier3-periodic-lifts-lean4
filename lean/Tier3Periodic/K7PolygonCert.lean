@@ -4,14 +4,7 @@ module
 
 @[expose] public section
 
-/-!
-# Length-7 Affine Linear Test Certificate (`SEVEN`, `B = 12, a = 9, M = 6, ρ₁ = 3/4`)
-
-Pure functional `Nat`-arithmetic Lean 4.35.0 kernel verification of ALL 626 polygons
-(1,490 cell samples, 4,240+ vertex checks) of Lewis's (2026) Stage-1 affine test `SEVEN`
-(`ρ₁ = 3/4`), zero Mathlib, zero `Int` kernel boxing overhead, zero `Id.run`,
-zero `Classical.choice`, strictly `[propext, Quot.sound]`.
--/
+/-! Finite SEVEN predicates on interval midpoints and polygon vertices. The Python programs count distinct labels and vertices separately. -/
 
 namespace Tier3Periodic.K7PolygonCert
 

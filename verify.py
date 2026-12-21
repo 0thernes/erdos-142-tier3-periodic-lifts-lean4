@@ -50,6 +50,7 @@ def verify_all(
     u2_num_override: int = 44,
     poly_pert: int = 0,
     bad_d4_check: bool = False,
+    records: dict | None = None,
 ) -> dict[str, object]:
     t0 = time.time()
 
@@ -113,6 +114,9 @@ def verify_all(
         for st, step_v, den in triples:
             total_vchecks += 1
             val = den * (A + C * h[0] + D * v0) + C * st + D * step_v
+            if records is not None:
+                key = (h, F(st, den) + h[0], F(step_v, den) + v0)
+                need(records.setdefault(key, F(val, den)) == F(val, den), "inconsistent triple")
             need(val >= 0, f"negative vertex value {val} at polygon {h}")
             if val > 0:
                 strict = True
@@ -170,7 +174,7 @@ def verify_all(
     if bad_d4_check:
         q_vals[-1] += 1
     need(q_vals == [25, 1, 1, 1, 1, 25], "k=6 D=4 obstruction")
-    need(2 * (4 * 7) + 4 * (16 - 2 * 7) == 64, "2D area conservation")
+    need(2 * (4 * 7) + 4 * (16 - 2 * 7) == 64, "two-strip integer identity")
 
     # 5. Exact 24-term atanh Tier-3 log bounds
     ln2_lo, ln2_hi = atanh_bounds(F(2), 24)
@@ -205,7 +209,7 @@ def main() -> None:
         f"  C_5 = C_6 < 5.017961\n"
         f"  C_7 < 3.8889861\n"
         f"  C_8 < 3.2872548\n"
-        f"  Checked quartic sample vector and the area identity at delta = 7."
+        f"  Checked quartic sample vector and the scaled identity at d = 7."
     )
     if "--controls" in sys.argv:
         print("\n=== RUNNING 7 ADVERSARIAL NEGATIVE CONTROLS ===")

@@ -1,6 +1,6 @@
 schema_version: "1.2.0"
 name: erdos-142-tier3-periodic-lifts-lean4
-description: "Constructive 6-kernel zero-Mathlib Lean 4.35.0 formalization of Tier-3 periodic-lift finite certificates (C_5..C_8) and 3 original structural barriers for Erdos Problem #142."
+description: "Finite Lean certificates for periodic lifts, a two-strip area correction and exact rational cross-checks."
 author: "Alexander Stephen Donahue"
 orcid: "0009-0006-8168-9648"
 license: Apache-2.0
@@ -8,4 +8,4 @@ docs_license: CC-BY-4.0
 repository: "https://github.com/0thernes/erdos-142-tier3-periodic-lifts-lean4"
 primary_verifier: verify.py
 independent_verifier: verify_independent.py
-paper_pdf: paper/build/main.pdf
+paper_pdf: dist/Donahue_2026_tier3_periodic_lifts_lean4.pdf

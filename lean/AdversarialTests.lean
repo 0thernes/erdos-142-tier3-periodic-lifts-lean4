@@ -34,8 +34,12 @@ theorem refutes_over_tight_c8_target :
     le_of_leB (by decide)
   intro hlt; unfold lt at hlt; unfold le at hle; omega
 
-/-- Refutation 4: At `k = 6, D = 4`, `(1, 0, 0, 0, 0, 1)` is a nonconstant degree-4 6-tuple in `{0, 1}`,
-refuting `r_{6,4}(2) ≥ 2`! -/
+/-- A nonconstant vector whose only fifth difference vanishes. -/
+theorem nonconstant_quartic_samples :
+    (1 : Int) ≠ 0 ∧ (1 - 5 * 0 + 10 * 0 - 10 * 0 + 5 * 0 - 1 : Int) = 0 :=
+  ⟨by decide, (k6_d4_any_two_elements_form_deg4 0 1).2⟩
+
+/-- Compatibility statement about proof equality. See nonconstant_quartic_samples. -/
 theorem refutes_r6_4_nonconst_pair :
     (k6_d4_any_two_elements_form_deg4 0 1).2 = rfl := by rfl
 

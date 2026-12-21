@@ -25,6 +25,7 @@ jobs:
           python -I -B verify_release.py
           python -I -B verify.py --controls
           python -I -B verify_independent.py --controls
+          python -I -B crosscheck.py
       - name: Build the Lean package
         uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
         with:
@@ -39,6 +40,7 @@ jobs:
         working-directory: lean
         run: |
           lake env leanchecker --fresh PalomarSolution
+          lake env leanchecker --fresh Tier3Periodic.StructuralBarriers
           python3 -c '
           import pathlib, re, sys
           for p in list(pathlib.Path(".").glob("*.lean")) + list(pathlib.Path("Tier3Periodic").glob("*.lean")):

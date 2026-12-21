@@ -6,17 +6,7 @@ public import Tier3Periodic.RatMath
 
 @[expose] public section
 
-/-!
-# Exact Constructive tanh Taylor Logarithm Certificates (C_5, C_6, C_7, C_8)
-
-Purely inside the Lean 4.35.0 kernel (zero Mathlib, zero sorry, zero 
-ative_decide,
-strictly constructive [propext, Quot.sound]):
-- C_5 = C_6 < 5.017961 < 5.37744 (Δ = -0.359479 over prior Lean 4!)
-- C_7 < 3.8889861 < 3.888987 < 5.145666 (Δ = -1.256679 over prior Lean 4!)
-- C_8 < 3.2872548 < 3.287255 < 5.145666 (Δ = -1.858411 over prior Lean 4!)
-- Plus exact strict beats over O'Bryant (2011) 6.000000 and Candido (2026) 5.679100.
--/
+/-! Rational chains for logarithm enclosures. The paper proves the analytic tail estimate. -/
 
 namespace Tier3Periodic.Tier3LogCerts
 
@@ -382,9 +372,7 @@ def qCandidoC5 : Q := mkQ 56791 10000
 def qPriorLeanC56 : Q := mkQ 537744 100000
 def qPriorLeanC78 : Q := mkQ 5145666 1000000
 
-/-- **Exact Tier-3 Coefficient Verification (C_5=C_6 < 5.017961, C_7 < 3.8889861, C_8 < 3.2872548):**
-Verifies exact cube bounds from atanh Taylor series AND strict improvements over prior Lean 4
-(-0.359, -1.257, -1.858), Candido (5.6791), and O'Bryant (6.0). -/
+/-- Rational cubic targets and comparisons to given benchmarks. -/
 theorem tier3_log_conversions_verified :
     (ofNat 216 * ln3o2UB <q qC56Target * qC56Target * qC56Target * ln2LB) ∧
     (ofNat 72 * ln4o3UB * ln90o23UB <q qC7SharpTarget * qC7SharpTarget * qC7SharpTarget * ln2LB * ln2LB) ∧

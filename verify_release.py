@@ -31,7 +31,19 @@ EXPECTED = [
     "Tier3Periodic.Tier3LogCerts.tier3_log_conversions_verified",
     "Tier3Periodic.AdversarialTests.refutes_over_tight_c56_target",
     "Tier3Periodic.AdversarialTests.refutes_over_tight_c7_target",
-    "Tier3Periodic.AdversarialTests.refutes_over_tight_c8_target"
+    "Tier3Periodic.AdversarialTests.refutes_over_tight_c8_target",
+    "Tier3Periodic.StructuralBarriers.translated_orbit_excluded",
+    "Tier3Periodic.StructuralBarriers.valid_strip_parameters",
+    "Tier3Periodic.StructuralBarriers.equal_area_grid",
+    "Tier3Periodic.StructuralBarriers.full_height_maximum",
+    "Tier3Periodic.StructuralBarriers.lewis_convex_length_barrier_r3",
+    "Tier3Periodic.Tier3LogCerts.ln2_chain_exact",
+    "Tier3Periodic.Tier3LogCerts.ln3o2_chain_exact",
+    "Tier3Periodic.Tier3LogCerts.ln4o3_chain_exact",
+    "Tier3Periodic.Tier3LogCerts.ln90o23_chain_exact",
+    "Tier3Periodic.Tier3LogCerts.ln3_chain_exact",
+    "Tier3Periodic.K7PolygonCert.seven_midpoints_exact",
+    "Tier3Periodic.AdversarialTests.nonconstant_quartic_samples"
 ]
 ALLOWED = {"propext", "Quot.sound"}
 

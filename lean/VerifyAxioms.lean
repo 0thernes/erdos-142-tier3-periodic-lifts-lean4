@@ -31,3 +31,15 @@ public import AdversarialTests
 #print axioms Tier3Periodic.AdversarialTests.refutes_over_tight_c56_target
 #print axioms Tier3Periodic.AdversarialTests.refutes_over_tight_c7_target
 #print axioms Tier3Periodic.AdversarialTests.refutes_over_tight_c8_target
+#print axioms Tier3Periodic.StructuralBarriers.translated_orbit_excluded
+#print axioms Tier3Periodic.StructuralBarriers.valid_strip_parameters
+#print axioms Tier3Periodic.StructuralBarriers.equal_area_grid
+#print axioms Tier3Periodic.StructuralBarriers.full_height_maximum
+#print axioms Tier3Periodic.StructuralBarriers.lewis_convex_length_barrier_r3
+#print axioms Tier3Periodic.Tier3LogCerts.ln2_chain_exact
+#print axioms Tier3Periodic.Tier3LogCerts.ln3o2_chain_exact
+#print axioms Tier3Periodic.Tier3LogCerts.ln4o3_chain_exact
+#print axioms Tier3Periodic.Tier3LogCerts.ln90o23_chain_exact
+#print axioms Tier3Periodic.Tier3LogCerts.ln3_chain_exact
+#print axioms Tier3Periodic.K7PolygonCert.seven_midpoints_exact
+#print axioms Tier3Periodic.AdversarialTests.nonconstant_quartic_samples
